@@ -1,4 +1,4 @@
-```react
+
 import React, { useState, useEffect, useMemo } from 'react';
 import {
   Upload, Clock, CreditCard, CheckCircle,
@@ -15,7 +15,7 @@ import {
 // =========================================================================
 const LANGUAGES_LIST = [
   { code: 'en', name: 'English', native: 'English' },
-  { code: 'sw', name: 'Swahili', native: 'Kiswahili' },
+  { code: 'sw', name: 'Swahili', native: swahili' },
   { code: 'zh', name: 'Mandarin Chinese', native: '中文' },
   { code: 'hi', name: 'Hindi', native: 'हिन्दी' },
   { code: 'es', name: 'Spanish', native: 'Español' },
