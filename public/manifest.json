@@ -1,0 +1,10 @@
+{
+  "name": "AdPulse Global",
+  "short_name": "AdPulse",
+  "description": "Global ad platform for every business",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#4f46e5",
+  "theme_color": "#4f46e5",
+  "orientation": "portrait"
+}
