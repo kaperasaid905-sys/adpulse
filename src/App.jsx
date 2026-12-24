@@ -1,436 +1,141 @@
-
-import React, { useState, useEffect, useMemo } from 'react';
-import {
-  Upload, Clock, CreditCard, CheckCircle,
-  Sparkles, BarChart3, ShieldCheck, AlertCircle, Plus,
-  Image as ImageIcon, Globe, Target, Lock,
-  Eye, HelpCircle, Phone, MessageCircle,
-  Search, Flag, LogOut, UserCheck, Settings, WifiOff, FileText,
-  X, Check, Ban, Trash2, Languages, Heart, Send, SlidersHorizontal,
-  Mail, Star, Wand2, MapPin
-} from 'lucide-react';
-
-// =========================================================================
-// 1. 20 MOST USED LANGUAGES IN THE WORLD (INCLUDING SWAHILI)
-// =========================================================================
-const LANGUAGES_LIST = [
-  { code: 'en', name: 'English', native: 'English' },
-  { code: 'sw', name: 'Swahili', native: 'kiswahili' },
-  { code: 'zh', name: 'Mandarin Chinese', native: '中文' },
-  { code: 'hi', name: 'Hindi', native: 'हिन्दी' },
-  { code: 'es', name: 'Spanish', native: 'Español' },
-  { code: 'ar', name: 'Arabic', native: 'العربية', dir: 'rtl' },
-  { code: 'fr', name: 'French', native: 'Français' },
-  { code: 'bn', name: 'Bengali', native: 'বাংলা' },
-  { code: 'ru', name: 'Russian', native: 'Русский' },
-  { code: 'pt', name: 'Portuguese', native: 'Português' },
-  { code: 'ur', name: 'Urdu', native: 'اردو', dir: 'rtl' },
-  { code: 'id', name: 'Indonesian', native: 'Bahasa Indonesia' },
-  { code: 'de', name: 'German', native: 'Deutsch' },
-  { code: 'ja', name: 'Japanese', native: '日本語' },
-  { code: 'mr', name: 'Marathi', native: 'मराठी' },
-  { code: 'te', name: 'Telugu', native: 'తెలుగు' },
-  { code: 'tr', name: 'Turkish', native: 'Türkçe' },
-  { code: 'ta', name: 'Tamil', native: 'தமிழ்' },
-  { code: 'vi', name: 'Vietnamese', native: 'Tiếng Việt' },
-  { code: 'ko', name: 'Korean', native: '한국어' },
-];
-
-const EN_BASE = {
-  tagline: 'Global ad platform for every business',
-  postAdBtn: 'Post Ad',
-  navDashboard: 'Dashboard',
-  navCreate: 'Post Ad',
-  navFeed: 'Feed',
-  navGuide: 'Guide',
-  navAdmin: 'Admin',
-  authTitle: 'Login or Register',
-  authSubtitle: 'Use your phone number or email to manage your ads.',
-  phoneLabel: 'Phone Number',
-  phonePlaceholder: 'e.g., +1 555 0100 or 0712345678',
-  bizNameLabel: 'Business Name',
-  bizNamePlaceholder: 'e.g., Mama J Shop',
-  loginBtn: 'Enter Account',
-  logout: 'Logout',
-  loggedInAs: 'Signed in as:',
-  statusActive: 'Active',
-  statusPending: 'Pending Review',
-  statusExpired: 'Expired',
-  statusRejected: 'Rejected',
-  sponsored: 'Sponsored',
-  activeAdsCount: 'Active Ads',
-  pendingAdsCount: 'Pending',
-  expiredAdsCount: 'Expired',
-  myAdsTitle: 'Your Advertisements',
-  noMyAds: 'You have not posted any ads yet.',
-  viewsLabel: 'Views',
-  whatsappLabel: 'WhatsApp',
-  callsLabel: 'Calls',
-  timeExpired: 'Expired',
-  timePrefix: 'Remaining',
-  dayOne: 'day',
-  dayMany: 'days',
-  hourOne: 'hour',
-  hourMany: 'hours',
-  minOne: 'minute',
-  minMany: 'minutes',
-  secOne: 'second',
-  secMany: 'seconds',
-  step1: 'Ad Details',
-  step2: 'Location & Audience',
-  step3: 'Preview & Pay',
-  s1Title: '1. Upload Your Ad',
-  adTitleLabel: 'Ad Title',
-  adTitlePlaceholder: 'e.g., 30% Off This Weekend!',
-  adDescLabel: 'Short Description',
-  adDescPlaceholder: 'Describe your offer or service...',
-  contactPhoneLabel: 'Customer Phone / WhatsApp Number',
-  adImageLabel: 'Ad Image (Max 2 MB)',
-  uploadPrompt: 'Tap to choose an image',
-  nextBtn: 'Continue',
-  backBtn: 'Back',
-  s2Title: '2. Choose Geographical Coverage',
-  geoTierLabel: 'Coverage Area (Affects Price)',
-  geoSpecificLabel: 'Specific City / Country / Region',
-  geoSpecificPlaceholder: 'e.g., Dar es Salaam, London, Nairobi, Tokyo...',
-  ageLabel: 'Age Group',
-  categoryLabel: 'Business Category',
-  consentTitle: 'Data Consent (Location & Age)',
-  consentText: 'I agree that AdPulse may use the selected location and age group strictly to show this ad to the target audience.',
-  s3Title: '3. Preview Ad & Payment',
-  selectPackage: 'Choose Duration (Price scales with coverage area)',
-  paymentMethodLabel: 'Payment Method',
-  testModeBanner: 'Test mode, no money will be charged.',
-  payAndSubmitBtn: 'Submit for Review (Test)',
-  processing: 'Submitting...',
-  pkg1d: '1 Day (24 Hours)',
-  pkg3d: '3 Days',
-  pkg7d: '7 Days (1 Week)',
-  pkg30d: '1 Month (30 Days)',
-  pkg365d: '1 Year (365 Days)',
-  createModeSelf: 'Create Myself',
-  createModeDFY: 'Create For Me',
-  dfyTitle: 'Done-For-You Ad Creation',
-  dfySubtitle: 'Not good at making ads? Send us your photo and business info — our team designs, sets up, and launches the ad for you.',
-  dfyFeeLabel: 'Ad Creation Service Fee',
-  dfyAdBudgetLabel: 'Coverage & Time Fee',
-  dfyTotalLabel: 'Total to Pay',
-  dfyNotesLabel: 'Extra Instructions / Offer Details',
-  dfyNotesPlaceholder: 'Tell us what message, colors, or target customers you want...',
-  dfySubmitBtn: 'Send Request & Pay (Test)',
-  dfySuccessToast: 'Your ad creation request has been sent to Admin!',
-  adminDfySection: 'Done-For-You Requests',
-  noDfyRequests: 'No ad creation requests yet.',
-  searchPlaceholder: 'Search ads, products, or cities...',
-  allLocations: 'All Locations',
-  allCategories: 'All Categories',
-  noFeedAds: 'No ads match your search right now.',
-  tabGeneralAds: 'General Ads',
-  tabAdCentre: 'Ad Centre',
-  adCentreHint: 'Search only the products you need or view your priorities.',
-  onlyPreferredLabel: 'My priorities only',
-  preferredBadge: 'Your priority',
-  likeBtn: 'Like',
-  commentsBtn: 'Comments',
-  commentPlaceholder: 'Write a comment or what can be improved...',
-  sendCommentBtn: 'Send',
-  noCommentsYet: 'Be the first to leave feedback.',
-  onboardingTitle: 'Welcome to AdPulse Global',
-  onboardingSubtitle: 'Sign up with phone or email, then choose the product categories you want to see.',
-  phoneOrEmailLabel: 'Phone Number or Email',
-  phoneOrEmailPlaceholder: 'e.g., +255712345678 or name@email.com',
-  preferencesLabel: 'Select Your Priorities (Interests)',
-  preferencesHint: 'We will show more ads from these categories.',
-  startExploringBtn: 'Start Exploring',
-  skipForNowBtn: 'Skip for now',
-  errPhoneOrEmail: 'Please enter a valid phone number or email.',
-  btnWhatsApp: 'WhatsApp',
-  btnCall: 'Call',
-  btnReport: 'Report ad',
-  reportModalTitle: 'Report This Ad',
-  reportReasonPlaceholder: 'Explain why this ad is scammy or inappropriate...',
-  sendReportBtn: 'Send Report',
-  cancelBtn: 'Cancel',
-  guideHeroTitle: 'AdPulse Guide & Transparency',
-  guideHeroDesc: 'Here we clearly state which features are working right now and which are coming soon.',
-  comingSoonBadge: 'Coming Soon',
-  liveNowBadge: 'Live Now',
-  guideItem1Title: 'Global Ad Feed & Search Filters',
-  guideItem1Desc: 'Customers can browse, search, and filter ads worldwide by location and business category.',
-  guideItem2Title: 'GPS & Push Notifications',
-  guideItem2Desc: 'Real-time push alerts and automatic GPS detection will be added in the next release.',
-  guideItem3Title: 'Secure Payments & Digital Receipts',
-  guideItem3Desc: 'Mobile money and card payments are currently in test mode. Official API & receipts are coming soon.',
-  guideItem4Title: 'Admin Review & Done-For-You Service',
-  guideItem4Desc: 'Every ad is reviewed by an admin before going live, and businesses can request professional ad creation.',
-  guideItem5Title: 'Auto-Expiration',
-  guideItem5Desc: 'When the purchased period ends, the ad is automatically removed from the public feed.',
-  legalTitle: 'Privacy Policy & Terms of Use',
-  privacyTitle: 'Privacy Policy',
-  privacyDesc: 'We use your contact info and selected location solely to operate your account and ad. We do not sell your data.',
-  termsTitle: 'Terms of Use',
-  termsDesc: 'Scam ads, illegal goods, or offensive content are strictly prohibited. Admins may reject or remove violating ads.',
-  adminLoginTitle: 'Admin Area',
-  adminPassLabel: 'Enter Admin Password (Demo: admin123)',
-  adminLoginBtn: 'Unlock Admin Panel',
-  adminWrongPass: 'Incorrect password!',
-  approveBtn: 'Approve',
-  rejectBtn: 'Reject',
-  deleteBtn: 'Delete',
-  adminPendingSection: 'Ads Pending Review',
-  adminReportsSection: 'User Reports',
-  noPending: 'No ads waiting for review.',
-  noReports: 'No reports submitted.',
-  adminPriceSettings: 'Edit Base Prices & DFY Fee (TZS)',
-  adminPassSettings: 'Change Admin Password',
-  currentPassLabel: 'Current Password',
-  newPassLabel: 'New Password',
-  confirmPassLabel: 'Confirm New Password',
-  savePassBtn: 'Save New Password',
-  errWrongCurrentPass: 'Current password is incorrect!',
-  errShortNewPass: 'New password must be at least 4 characters.',
-  errPassMismatch: 'New password and confirmation do not match!',
-  toastPassUpdated: 'Admin password updated successfully!',
-  errOffline: 'You are offline! Please check your internet connection.',
-  errIncomplete: 'Please fill in all required fields.',
-  errInvalidPhone: 'Please enter a valid phone number (at least 9 digits).',
-  errImageSize: 'Image is too large! Please choose an image under 2 MB.',
-  errConsent: 'You must agree to the Location & Age consent before continuing.',
-  toastSubmitted: 'Ad submitted! Waiting for admin approval.',
-  toastApproved: 'Ad approved and is now live!',
-  toastRejected: 'Ad rejected.',
-  toastReported: 'Thank you! Your report has been sent to admin.',
-  toastDeleted: 'Ad deleted.',
-  privacyLink: 'Privacy Policy',
-  termsLink: 'Terms of Use'
-};
-
-const TRANSLATIONS = {
-  en: EN_BASE,
-  sw: {
-    ...EN_BASE,
-    tagline: 'Jukwaa la matangazo ya dunia nzima',
-    postAdBtn: 'Weka Tangazo',
-    navDashboard: 'Dashibodi',
-    navCreate: 'Weka Tangazo',
-    navFeed: 'Ona Feed',
-    navGuide: 'Mwongozo',
-    navAdmin: 'Admin',
-    authTitle: 'Ingia au Jisajili',
-    authSubtitle: 'Tumia namba ya simu au email kusimamia matangazo yako.',
-    phoneLabel: 'Namba ya Simu',
-    bizNameLabel: 'Jina la Biashara yako',
-    loginBtn: 'Ingia kwenye Akaunti',
-    logout: 'Toka',
-    loggedInAs: 'Umeingia kama:',
-    statusActive: 'Hewani',
-    statusPending: 'Linakaguliwa',
-    statusExpired: 'Muda Umeisha',
-    statusRejected: 'Limekataliwa',
-    sponsored: 'Tangazo la Kulipia',
-    activeAdsCount: 'Matangazo Hewani',
-    pendingAdsCount: 'Yanayokaguliwa',
-    expiredAdsCount: 'Yaliyoisha Muda',
-    myAdsTitle: 'Matangazo Yako',
-    noMyAds: 'Hujapakia tangazo lolote bado.',
-    viewsLabel: 'Walioona',
-    callsLabel: 'Piga simu',
-    timeExpired: 'Muda umeisha',
-    timePrefix: 'Imebaki',
-    dayOne: 'siku',
-    dayMany: 'siku',
-    hourOne: 'saa',
-    hourMany: 'saa',
-    minOne: 'dakika',
-    minMany: 'dakika',
-    secOne: 'sekunde',
-    secMany: 'sekunde',
-    step1: 'Tangazo',
-    step2: 'Eneo & Walengwa',
-    step3: 'Hakiki & Lipa',
-    s1Title: '1. Pakia Tangazo Lako',
-    adTitleLabel: 'Kichwa cha Tangazo',
-    adDescLabel: 'Maelezo Mafupi',
-    contactPhoneLabel: 'Namba ya Simu / WhatsApp ya Wateja',
-    adImageLabel: 'Picha ya Tangazo (Upeo MB 2)',
-    uploadPrompt: 'Bonyeza kuchagua picha',
-    nextBtn: 'Endelea',
-    backBtn: 'Rudi',
-    s2Title: '2. Chagua Eneo la Kijiografia',
-    geoTierLabel: 'Ukubwa wa Eneo (Inabadilisha Bei)',
-    geoSpecificLabel: 'Mji / Nchi / Eneo Maalum',
-    geoSpecificPlaceholder: 'Mfano: Dar es Salaam, London, Nairobi, Tokyo...',
-    ageLabel: 'Umri',
-    categoryLabel: 'Aina ya Biashara',
-    consentTitle: 'Ridhaa ya Taarifa (Eneo & Umri)',
-    consentText: 'Ninakubali AdPulse itumie eneo na umri niliouchagua kwa ajili ya kuonyesha tangazo hili kwa walengwa husika pekee.',
-    s3Title: '3. Hakiki Tangazo & Malipo',
-    selectPackage: 'Chagua Muda (Bei inategemea eneo na muda)',
-    paymentMethodLabel: 'Njia ya Malipo',
-    testModeBanner: 'Majaribio, hakuna pesa itakayokatwa.',
-    payAndSubmitBtn: 'Tuma kwa Ukaguzi (Majaribio)',
-    processing: 'Inatuma...',
-    pkg1d: 'Siku 1 (Saa 24)',
-    pkg3d: 'Siku 3',
-    pkg7d: 'Siku 7 (Wiki 1)',
-    pkg30d: 'Mwezi 1 (Siku 30)',
-    pkg365d: 'Mwaka 1 (Siku 365)',
-    createModeSelf: 'Tengeneza Mwenyewe',
-    createModeDFY: 'Nitengenezee',
-    dfyTitle: 'Huduma ya Kutengenezewa Tangazo',
-    dfySubtitle: 'Hujui kutengeneza tangazo? Tutumie picha na taarifa za biashara yako — sisi tutakutengenezea na kulirusha hewani.',
-    dfyFeeLabel: 'Gharama ya Kutengeneza Tangazo',
-    dfyAdBudgetLabel: 'Gharama ya Eneo & Muda',
-    dfyTotalLabel: 'Jumla ya Kulipa',
-    dfyNotesLabel: 'Maelekezo ya Ziada / Ofa yako',
-    dfyNotesPlaceholder: 'Elezea ujumbe, rangi au wateja unaowalenga...',
-    dfySubmitBtn: 'Tuma Ombi & Lipa (Majaribio)',
-    dfySuccessToast: 'Ombi lako la kutengenezewa tangazo limetumwa kwa Admin!',
-    adminDfySection: 'Maombi ya Kutengenezewa Tangazo',
-    noDfyRequests: 'Hakuna maombi mapya kwa sasa.',
-    searchPlaceholder: 'Tafuta tangazo, bidhaa au mji...',
-    allLocations: 'Maeneo Yote',
-    allCategories: 'Aina Zote',
-    noFeedAds: 'Hakuna matangazo yanayolingana na utafutaji wako.',
-    adCentreHint: 'Tafuta bidhaa unazohitaji tu au angalia vipaumbele vyako.',
-    onlyPreferredLabel: 'Vipaumbele vyangu pekee',
-    preferredBadge: 'Kipaumbele chako',
-    likeBtn: 'Penda',
-    commentsBtn: 'Maoni',
-    commentPlaceholder: 'Andika maoni au nini kiboreshwe kwenye bidhaa...',
-    sendCommentBtn: 'Tuma',
-    noCommentsYet: 'Kuwa wa kwanza kutoa maoni au ushauri.',
-    onboardingTitle: 'Karibu AdPulse Global',
-    onboardingSubtitle: 'Jisajili kwa simu au email, kisha chagua bidhaa unazopenda kuona matangazo yake.',
-    phoneOrEmailLabel: 'Namba ya Simu au Email',
-    preferencesLabel: 'Chagua Vipaumbele vyako (Bidhaa unazohitaji)',
-    preferencesHint: 'Tutakuonyesha matangazo ya aina hizi kwa wingi zaidi.',
-    startExploringBtn: 'Anza Kutumia App',
-    skipForNowBtn: 'Ruka kwa sasa',
-    btnCall: 'Piga simu',
-    btnReport: 'Ripoti tangazo',
-    reportModalTitle: 'Ripoti Tangazo Hili',
-    sendReportBtn: 'Tuma Ripoti',
-    cancelBtn: 'Ghairi',
-    adminPassSettings: 'Badili Nenosiri la Admin',
-    currentPassLabel: 'Nenosiri la Sasa',
-    newPassLabel: 'Nenosiri Jipya',
-    confirmPassLabel: 'Thibitisha Nenosiri Jipya',
-    savePassBtn: 'Hifadhi Nenosiri Jipya',
-    approveBtn: 'Idhinisha',
-    rejectBtn: 'Kataa',
-    deleteBtn: 'Futa',
-    adminPendingSection: 'Matangazo Yanayosubiri Ukaguzi',
-    adminReportsSection: 'Ripoti za Wateja',
-    noPending: 'Hakuna matangazo yanayosubiri ukaguzi.',
-    noReports: 'Hakuna ripoti zilizotumwa.',
-    adminPriceSettings: 'Badili Bei za Msingi & Huduma (TZS)',
-    toastSubmitted: 'Tangazo limetumwa! Linasubiri ukaguzi wa admin.',
-    toastApproved: 'Tangazo limeidhinishwa na sasa lipo hewani!',
-    toastRejected: 'Tangazo limekataliwa.',
-    toastReported: 'Asante! Ripoti yako imetumwa kwa admin.',
-    toastDeleted: 'Tangazo limefutwa.',
-    privacyLink: 'Sera ya Faragha',
-    termsLink: 'Masharti ya Matumizi'
-  },
-  zh: { ...EN_BASE, tagline: '全球企业广告平台', postAdBtn: '发布广告', navFeed: '动态', navDashboard: '控制台', navCreate: '发布', navGuide: '指南', navAdmin: '管理', createModeSelf: '自己创建', createModeDFY: '代我制作' },
-  hi: { ...EN_BASE, tagline: 'हर व्यवसाय के लिए वैश्विक विज्ञापन मंच', postAdBtn: 'विज्ञापन दें', navFeed: 'फ़ीड', navDashboard: 'डैशबोर्ड', navCreate: 'विज्ञापन', navGuide: 'गाइड', navAdmin: 'एडमिन' },
-  es: { ...EN_BASE, tagline: 'Plataforma global de anuncios para negocios', postAdBtn: 'Publicar', navFeed: 'Inicio', navDashboard: 'Panel', navCreate: 'Publicar', navGuide: 'Guía', navAdmin: 'Admin', createModeSelf: 'Crear yo', createModeDFY: 'Crear por mí' },
-  ar: { ...EN_BASE, tagline: 'منصة إعلانات عالمية لكل الأعمال', postAdBtn: 'نشر إعلان', navFeed: 'الرئيسية', navDashboard: 'لوحة التحكم', navCreate: 'نشر', navGuide: 'الدليل', navAdmin: 'الإدارة' },
-  fr: { ...EN_BASE, tagline: 'Plateforme publicitaire mondiale', postAdBtn: 'Publier', navFeed: 'Fil', navDashboard: 'Tableau', navCreate: 'Publier', navGuide: 'Guide', navAdmin: 'Admin', createModeSelf: 'Créer moi-même', createModeDFY: 'Créer pour moi' },
-  bn: { ...EN_BASE, tagline: 'প্রতিটি ব্যবসার জন্য বিশ্বব্যাপী বিজ্ঞাপন প্ল্যাটফর্ম', postAdBtn: 'বিজ্ঞাপন দিন' },
-  ru: { ...EN_BASE, tagline: 'Глобальная рекламная платформа', postAdBtn: 'Разместить' },
-  pt: { ...EN_BASE, tagline: 'Plataforma global de anúncios', postAdBtn: 'Publicar', navFeed: 'Feed', navDashboard: 'Painel', navCreate: 'Publicar', navGuide: 'Guia', navAdmin: 'Admin' },
-  ur: { ...EN_BASE, tagline: 'ہر کاروبار کے لیے عالمی اشتہاری پلیٹ فارم', postAdBtn: 'اشتہار دیں' },
-  id: { ...EN_BASE, tagline: 'Platform iklan global untuk setiap bisnis', postAdBtn: 'Pasang Iklan' },
-  de: { ...EN_BASE, tagline: 'Globale Werbeplattform für jedes Unternehmen', postAdBtn: 'Anzeige aufgeben' },
-  ja: { ...EN_BASE, tagline: 'あらゆるビジネスのためのグローバル広告', postAdBtn: '広告を投稿' },
-  mr: { ...EN_BASE, tagline: 'प्रत्येक व्यवसायासाठी जागतिक जाहिरात मंच', postAdBtn: 'जाहिरात द्या' },
-  te: { ...EN_BASE, tagline: 'ప్రతి వ్యాపారానికి ప్రపంచ ప్రకటనల వేదిక', postAdBtn: 'ప్రకటన ఇవ్వండి' },
-  tr: { ...EN_BASE, tagline: 'Her işletme için küresel reklam platformu', postAdBtn: 'Reklam Ver' },
-  ta: { ...EN_BASE, tagline: 'ஒவ்வொரு வணிகத்திற்கும் உலகளாவிய விளம்பர தளம்', postAdBtn: 'விளம்பரம் இடு' },
-  vi: { ...EN_BASE, tagline: 'Nền tảng quảng cáo toàn cầu', postAdBtn: 'Đăng quảng cáo' },
-  ko: { ...EN_BASE, tagline: '모든 비즈니스를 위한 글로벌 광고 플랫폼', postAdBtn: '광고 등록' },
-};
-
-// Geographical coverage tiers with price multipliers
-const GEO_TIERS = [
-  { id: 'city', label: 'Local City / Town', multiplier: 1.0, badge: '1x' },
-  { id: 'country', label: 'Country / Nationwide', multiplier: 2.0, badge: '2x' },
-  { id: 'continent', label: 'Regional / Continent', multiplier: 4.0, badge: '4x' },
-  { id: 'global', label: 'Global / Worldwide', multiplier: 8.0, badge: '8x' },
-];
-
-const POPULAR_LOCATIONS = [
-  'Worldwide / Global',
-  'Dar es Salaam, Tanzania',
-  'Nairobi, Kenya',
-  'Arusha, Tanzania',
-  'London, UK',
-  'New York, USA',
-  'Dubai, UAE',
-  'Johannesburg, South Africa',
-  'Mumbai, India',
-  'Tokyo, Japan',
-  'Paris, France',
-];
-
-const AGE_GROUPS = ['18-24', '25-34', '35-44', '45+', 'All Ages'];
-const CATEGORIES = ['Food & Drinks', 'Technology', 'Fashion & Beauty', 'Services', 'Business', 'Entertainment'];
-const PAYMENT_METHODS = [
-  { id: 'mpesa', name: 'M-Pesa', color: 'bg-red-600' },
-  { id: 'card', name: 'Visa / Card', color: 'bg-indigo-600' },
-  { id: 'mixx', name: 'Mobile Money', color: 'bg-blue-600' },
-];
+```react
+import React, { useState } from 'react';
+import { Sparkles, Globe, Plus, BarChart3, Lock, Phone, MessageCircle, CheckCircle, Trash2 } from 'lucide-react';
 
 const INITIAL_ADS = [
   {
-    id: 'ad-demo-1',
-    ownerPhone: '0711223344',
+    id: 1,
     businessName: 'Mikocheni Coffee House',
-    title: 'Morning Offer: Coffee & Bites',
-    description: 'Get 20% off on all morning orders before 11:00 AM.',
-    imageUrl: 'https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=600&q=70',
-    phone: '+255711223344',
+    title: 'Ofa ya Asubuhi: Kahawa & Vitafunio',
+    description: 'Punguzo la 20% kwa oda zote kabla ya saa 5 asubuhi.',
     location: 'Dar es Salaam, Tanzania',
-    geoTier: 'city',
-    ageGroup: '25-34',
-    category: 'Food & Drinks',
-    durationDays: 1,
-    price: 15000,
-    paymentMethod: 'M-Pesa',
-    createdAt: Date.now() - 3600000,
-    expiresAt: Date.now() + 82800000,
+    phone: '255711223344',
+    imageUrl: 'https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=600&q=70',
     status: 'active',
-    views: 0,
-    whatsappClicks: 0,
-    callClicks: 0
   },
   {
-    id: 'ad-demo-2',
-    ownerPhone: '+447700900123',
+    id: 2,
     businessName: 'Global Tech Store',
-    title: 'Worldwide Shipping: 5G Phones',
-    description: 'Original smartphones with international warranty and fast delivery.',
-    imageUrl: 'https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?auto=format&fit=crop&w=600&q=70',
-    phone: '+447700900123',
+    title: 'Simu za 5G - Usafirishaji Popote',
+    description: 'Simu mpya zenye warrantee ya kimataifa.',
     location: 'Worldwide / Global',
-    geoTier: 'global',
-    ageGroup: '18-24',
-    category: 'Technology',
-    durationDays: 3,
-    price: 320000,
-    paymentMethod: 'Visa / Card',
-    createdAt: Date.now() - 1800000,
-    expiresAt: Date.now() + 250000000,
+    phone: '447700900123',
+    imageUrl: 'https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?auto=format&fit=crop&w=600&q=70',
     status: 'active',
-    views: 0,
-    whatsappClicks: 0,
-    callClicks: 0
-  }
+  },
 ];
 
-// =========================================================================
-// 2. SUPABASE REST CONNECTION
-// =========================================================================
-const SUPABASE_URL = 'https://uqgzprpxolkipqrkmump.supabase.co';
+export default function App() {
+  const [tab, setTab] = useState('feed');
+  const [ads, setAds] = useState(INITIAL_ADS);
+  const [biz, setBiz] = useState('');
+  const [title, setTitle] = useState('');
+  const [desc, setDesc] = useState('');
+  const [loc, setLoc] = useState('Dar es Salaam, Tanzania');
+  const [phone, setPhone] = useState('');
+  const [msg, setMsg] = useState('');
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    if (!biz.trim() || !title.trim() || !phone.trim()) return;
+    const newAd = {
+      id: Date.now(),
+      businessName: biz.trim(),
+      title: title.trim(),
+      description: desc.trim(),
+      location: loc.trim(),
+      phone: phone.replace(/\D/g, ''),
+      imageUrl: 'https://images.unsplash.com/photo-1557804506-669a67965ba0?auto=format&fit=crop&w=600&q=70',
+      status: 'active',
+    };
+    setAds([newAd, ...ads]);
+    setBiz(''); setTitle(''); setDesc(''); setPhone('');
+    setMsg('Tangazo limewekwa hewani!');
+    setTab('feed');
+    setTimeout(() => setMsg(''), 3000);
+  };
+
+  return (
+    <div className="min-h-screen bg-slate-100 flex justify-center">
+      <div className="w-full max-w-md bg-white min-h-screen shadow-xl flex flex-col pb-20">
+        <header className="bg-indigo-600 text-white p-4 flex items-center gap-2 sticky top-0 z-10">
+          <Sparkles className="w-5 h-5 text-yellow-300" />
+          <div>
+            <h1 className="font-bold text-base leading-tight">AdPulse Global</h1>
+            <p className="text-[11px] text-indigo-100">Jukwaa la matangazo ya dunia nzima</p>
+          </div>
+        </header>
+
+        {msg && (
+          <div className="mx-4 mt-3 p-3 bg-emerald-50 text-emerald-700 text-xs font-bold rounded-xl flex items-center gap-2 border border-emerald-200">
+            <CheckCircle className="w-4 h-4" /> {msg}
+          </div>
+        )}
+
+        <main className="flex-1 p-4 space-y-4">
+          {tab === 'feed' && ads.map(ad => (
+            <div key={ad.id} className="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-sm">
+              <img src={ad.imageUrl} alt={ad.title} className="w-full h-44 object-cover" />
+              <div className="p-3.5 space-y-2">
+                <p className="text-xs font-bold text-indigo-600">{ad.businessName}</p>
+                <h2 className="font-bold text-base text-slate-900">{ad.title}</h2>
+                {ad.description && <p className="text-xs text-slate-600">{ad.description}</p>}
+                <p className="text-[11px] text-slate-500">{ad.location}</p>
+                <div className="grid grid-cols-2 gap-2 pt-2">
+                  <a href={`https://wa.me/${ad.phone}`} target="_blank" rel="noreferrer" className="bg-emerald-600 text-white py-2 rounded-xl text-xs font-bold flex items-center justify-center gap-1">
+                    <MessageCircle className="w-4 h-4" /> WhatsApp
+                  </a>
+                  <a href={`tel:${ad.phone}`} className="bg-indigo-600 text-white py-2 rounded-xl text-xs font-bold flex items-center justify-center gap-1">
+                    <Phone className="w-4 h-4" /> Piga Simu
+                  </a>
+                </div>
+              </div>
+            </div>
+          ))}
+
+          {tab === 'create' && (
+            <form onSubmit={handleSubmit} className="space-y-3 bg-slate-50 p-4 rounded-2xl border border-slate-200">
+              <h2 className="font-bold text-sm text-slate-900">Weka Tangazo Jipya</h2>
+              <input value={biz} onChange={e => setBiz(e.target.value)} placeholder="Jina la Biashara *" className="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm bg-white" required />
+              <input value={title} onChange={e => setTitle(e.target.value)} placeholder="Kichwa cha Tangazo *" className="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm bg-white" required />
+              <textarea value={desc} onChange={e => setDesc(e.target.value)} placeholder="Maelezo Mafupi" rows="2" className="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm bg-white" />
+              <input value={loc} onChange={e => setLoc(e.target.value)} placeholder="Mji / Nchi" className="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm bg-white" />
+              <input value={phone} onChange={e => setPhone(e.target.value)} placeholder="Namba ya Simu / WhatsApp *" className="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm bg-white" required />
+              <button type="submit" className="w-full bg-indigo-600 text-white py-3 rounded-xl font-bold text-sm">Rusha Tangazo Hewani</button>
+            </form>
+          )}
+
+          {tab === 'admin' && (
+            <div className="space-y-3">
+              <h2 className="font-bold text-sm text-slate-900">Matangazo Yote ({ads.length})</h2>
+              {ads.map(ad => (
+                <div key={ad.id} className="flex items-center justify-between p-3 bg-white border border-slate-200 rounded-xl">
+                  <div className="min-w-0">
+                    <p className="text-xs font-bold text-slate-900 truncate">{ad.title}</p>
+                    <p className="text-[10px] text-slate-500">{ad.businessName}</p>
+                  </div>
+                  <button onClick={() => setAds(ads.filter(a => a.id !== ad.id))} className="text-red-600 p-1.5">
+                    <Trash2 className="w-4 h-4" />
+                  </button>
+                </div>
+              ))}
+            </div>
+          )}
+        </main>
+
+        <nav className="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md bg-white border-t border-slate-200 grid grid-cols-3 py-2 z-20">
+          <button onClick={() => setTab('feed')} className={`flex flex-col items-center text-[11px] font-bold ${tab === 'feed' ? 'text-indigo-600' : 'text-slate-400'}`}>
+            <Globe className="w-5 h-5" /> Feed
+          </button>
+          <button onClick={() => setTab('create')} className={`flex flex-col items-center text-[11px] font-bold ${tab === 'create' ? 'text-indigo-600' : 'text-slate-400'}`}>
+            <Plus className="w-5 h-5" /> Weka
+          </button>
+          <button onClick={() => setTab('admin')} className={`flex flex-col items-center text-[11px] font-bold ${tab === 'admin' ? 'text-indigo-600' : 'text-slate-400'}`}>
+            <Lock className="w-5 h-5" /> Admin
+          </button>
+        </nav>
+      </div>
+    </div>
+  );
+}
+```
