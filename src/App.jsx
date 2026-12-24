@@ -1,4 +1,4 @@
-```react
+
 import React, { useState } from 'react';
 import { Sparkles, Globe, Plus, BarChart3, Lock, Phone, MessageCircle, CheckCircle, Trash2 } from 'lucide-react';
 
