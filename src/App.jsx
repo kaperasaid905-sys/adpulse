@@ -15,7 +15,7 @@ import {
 // =========================================================================
 const LANGUAGES_LIST = [
   { code: 'en', name: 'English', native: 'English' },
-  { code: 'sw', name: 'Swahili', native: swahili' },
+  { code: 'sw', name: 'Swahili', native: 'kiswahili' },
   { code: 'zh', name: 'Mandarin Chinese', native: '中文' },
   { code: 'hi', name: 'Hindi', native: 'हिन्दी' },
   { code: 'es', name: 'Spanish', native: 'Español' },
